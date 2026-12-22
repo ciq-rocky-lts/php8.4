@@ -65,7 +65,7 @@
 %bcond_with      modphp
 %bcond_without   lmdb
 
-%global upver        8.4.28
+%global upver        8.4.29
 
 Summary: PHP scripting language for creating dynamic web sites
 %if %{with rename}
@@ -593,7 +593,8 @@ will need to install this package and the php package.
 %package xml
 Summary: A module for PHP applications which use XML
 # All files licensed under PHP version 3.01
-License:  PHP-3.01
+# lexbor is Apache-2.0
+License:  PHP-3.01 AND Apache-2.0
 Requires: %{name}-common%{?_isa} = %{version}-%{release}
 Provides: php-dom, php-dom%{?_isa}
 Provides: php-domxml, php-domxml%{?_isa}
@@ -875,6 +876,7 @@ cp ext/mbstring/libmbfl/LICENSE libmbfl_LICENSE
 cp ext/fileinfo/libmagic/LICENSE libmagic_LICENSE
 cp ext/bcmath/libbcmath/LICENSE libbcmath_LICENSE
 cp ext/date/lib/LICENSE.rst timelib_LICENSE
+cp ext/dom/lexbor/LICENSE lexbor_LICENSE
 
 # Multiple builds for multiple SAPIs
 # mod_php (apache2handler) and libphp (embed) can not be built from same tree
@@ -903,8 +905,8 @@ rm ext/zlib/tests/004-mb.phpt
 # Both Fedora and RHEL do not support arbitrary EC parameters
 # https://bugzilla.redhat.com/2223953
 rm ext/openssl/tests/ecc_custom_params.phpt
-# CIQ: harness-only failure under %check since 8.4.28 (passes against installed RPMs)
-rm ext/standard/tests/ini_info/php_ini_loaded_file.phpt
+# CIQ: mod_php is not built; the Apache tests mistake the embed libphp.so for it
+rm sapi/apache2handler/tests/*.phpt
 
 # Safety check for API version change.
 pver=$(sed -n '/#define PHP_VERSION /{s/.* "//;s/".*$//;p}' main/php_version.h)
@@ -1622,6 +1624,7 @@ systemctl try-restart php-fpm.service >/dev/null 2>&1 || :
 %files ldap -f files.ldap
 %files snmp -f files.snmp
 %files xml -f files.xml
+%license lexbor_LICENSE
 %files mbstring -f files.mbstring
 %license libmbfl_LICENSE
 %files gd -f files.gd
@@ -1657,6 +1660,16 @@ systemctl try-restart php-fpm.service >/dev/null 2>&1 || :
 
 
 %changelog
+* Tue Dec 22 2026 Jeff Uphoff <juphoff@ciq.com> - 8.4.29-1.1
+- rebase to 8.4.29
+- Run php_ini_loaded_file.phpt again (fixed upstream); skip the Apache SAPI
+  tests (mod_php is not built)
+- php8.4-xml: add Apache-2.0 (bundled lexbor) to License and ship lexbor_LICENSE
+- Fixes:
+  CVE-2024-8928 CVE-2026-128988 CVE-2026-150387 CVE-2026-150690
+  CVE-2026-150691 CVE-2026-150728 CVE-2026-150739 CVE-2026-151055
+  CVE-2026-151056 CVE-2026-151070 CVE-2026-151083
+
 * Fri Nov 20 2026 Jeff Uphoff <juphoff@ciq.com> - 8.4.28-1.1
 - rebase to 8.4.28
 - Critical (RHSB-2026-020):
